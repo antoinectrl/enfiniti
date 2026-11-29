@@ -149,6 +149,17 @@ exports.handler = async (event) => {
         return json(200, { done, errors });
       }
 
+      case "packlink-status": {   // état des envois Packlink des commandes données
+        const PL = require("../../lib/packlink.js"), out = [];
+        for (const id of (body.ids || []).slice(0, 12)) {
+          const m = (await stripe(`checkout/sessions/${encodeURIComponent(id)}`)).metadata || {};
+          if (!m.packlink_ref) { out.push({ id, ref: null }); continue; }
+          try { const s = await PL.status(m.packlink_ref); out.push({ id, ref: m.packlink_ref, state: s.state || s.status || "?", price: s.price && (s.price.total_price ?? s.price.base_price), service: s.service || s.carrier || "" }); }
+          catch (e) { out.push({ id, ref: m.packlink_ref, error: e.message.slice(0, 120) }); }
+        }
+        return json(200, { shipments: out });
+      }
+
       case "packlink-delete": {   // supprime un brouillon Packlink et libère la commande
         const m = (await stripe(`checkout/sessions/${encodeURIComponent(body.id)}`)).metadata || {};
         if (!m.packlink_ref) return json(400, { error: "Pas de brouillon Packlink pour cette commande" });
