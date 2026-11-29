@@ -160,6 +160,10 @@ exports.handler = async (event) => {
         return json(200, { shipments: out });
       }
 
+      case "packlink-quotes": {
+        return json(200, { quotes: await require("../../lib/packlink.js").quotes(String(body.zip || "75011"), body.country || "FR") });
+      }
+
       case "packlink-delete": {   // supprime un brouillon Packlink et libère la commande
         const m = (await stripe(`checkout/sessions/${encodeURIComponent(body.id)}`)).metadata || {};
         if (!m.packlink_ref) return json(400, { error: "Pas de brouillon Packlink pour cette commande" });
