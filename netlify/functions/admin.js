@@ -154,7 +154,7 @@ exports.handler = async (event) => {
         for (const id of (body.ids || []).slice(0, 12)) {
           const m = (await stripe(`checkout/sessions/${encodeURIComponent(id)}`)).metadata || {};
           if (!m.packlink_ref) { out.push({ id, ref: null }); continue; }
-          try { const s = await PL.status(m.packlink_ref); out.push({ id, ref: m.packlink_ref, state: s.state || s.status || "?", price: s.price && (s.price.total_price ?? s.price.base_price), service: s.service || s.carrier || "" }); }
+          try { const s = await PL.status(m.packlink_ref); if (body.raw) { out.push({ id, raw: s }); continue; } out.push({ id, ref: m.packlink_ref, state: s.state || s.status || "?", price: s.price && (s.price.total_price ?? s.price.base_price), service: s.service || s.carrier || "" }); }
           catch (e) { out.push({ id, ref: m.packlink_ref, error: e.message.slice(0, 120) }); }
         }
         return json(200, { shipments: out });
