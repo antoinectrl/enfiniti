@@ -164,6 +164,30 @@ exports.handler = async (event) => {
         return json(200, { quotes: await require("../../lib/packlink.js").quotes(String(body.zip || "75011"), body.country || "FR") });
       }
 
+      case "packlink-ship": {   // récupère le suivi Packlink ; si le colis est parti : « expédiée » + e-mail de suivi au client
+        const PL = require("../../lib/packlink.js"), done = [], skipped = [], errors = [];
+        const GONE = ["IN_TRANSIT", "OUT_FOR_DELIVERY", "DELIVERED", "READY_FOR_COLLECTION", "AT_DESTINATION"];
+        for (const id of (body.ids || []).slice(0, 4)) {
+          try {
+            const o = await O.getOrder(id);
+            const m = (await stripe(`checkout/sessions/${encodeURIComponent(id)}`)).metadata || {};
+            if (!m.packlink_ref) { skipped.push({ id, number: o.number, why: "pas d'étiquette Packlink" }); continue; }
+            if (o.mail_ship) { skipped.push({ id, number: o.number, why: "e-mail déjà envoyé" }); continue; }
+            const sh = await PL.status(m.packlink_ref);
+            const num = (sh.trackings || [])[0] || "";
+            const mr = /mondial/i.test(sh.carrier || "");
+            const url = !num ? "" : mr ? `https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition=${num}&codePostal=${encodeURIComponent(o.address.postal_code)}`
+              : `https://www.chronopost.fr/tracking-no-cms/suivi-page?listeNumerosLT=${num}`;
+            await O.setMeta(id, { tracking: num, tracking_url: url, carrier: sh.carrier || "" });
+            if (!GONE.includes(sh.state) && !body.force) { skipped.push({ id, number: o.number, why: "pas encore déposé (" + sh.state + ")" }); continue; }
+            o.tracking = num; o.tracking_url = url;
+            await O.sendShipped(o);
+            done.push({ id, number: o.number, tracking: num, state: sh.state });
+          } catch (e) { errors.push({ id, error: e.message.slice(0, 200) }); }
+        }
+        return json(200, { done, skipped, errors });
+      }
+
       case "packlink-delete": {   // supprime un brouillon Packlink et libère la commande
         const m = (await stripe(`checkout/sessions/${encodeURIComponent(body.id)}`)).metadata || {};
         if (!m.packlink_ref) return json(400, { error: "Pas de brouillon Packlink pour cette commande" });
