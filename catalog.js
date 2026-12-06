@@ -45,7 +45,7 @@
 
     /* Cyber Monday automatique : le lundi 30/11, les hoodies XS et S passent à 29 €.
        Mets null pour désactiver. */
-    cyberMonday: { from: "2026-11-30T00:00:00+01:00", product: "hoodie", sizes: ["XS", "S"], price: 2900 },
+    cyberMonday: null,   // désactivé : tous les hoodies épais à 35 €
 
     /* Guide des tailles en cm (mets tes vraies mesures, ou laisse null pour le masquer). */
     sizeChart: null, // ex. { XS: [56, 66], S: [59, 68], M: [62, 70], L: [65, 72], XL: [68, 74] }  -> [largeur poitrine, longueur]
