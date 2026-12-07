@@ -188,6 +188,18 @@ exports.handler = async (event) => {
         return json(200, { done, skipped, errors });
       }
 
+      case "brevo-report": {   // statistiques d'envoi Brevo (livrés, ouverts, spams, rejets) + événements pour une adresse
+        const key = process.env.BREVO_API_KEY;
+        if (!key) return json(400, { error: "Brevo non configuré" });
+        const h = { "api-key": key, accept: "application/json" };
+        const days = Math.min(30, parseInt(body.days, 10) || 2);
+        const agg = await (await fetch(`https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=${days}`, { headers: h })).json();
+        let events = null;
+        if (body.email) events = await (await fetch(`https://api.brevo.com/v3/smtp/statistics/events?limit=20&days=${days}&email=${encodeURIComponent(body.email)}`, { headers: h })).json();
+        const acct = await (await fetch("https://api.brevo.com/v3/account", { headers: h })).json();
+        return json(200, { aggregated: agg, events, plan: acct.plan, senderEmail: process.env.MAIL_FROM });
+      }
+
       case "packlink-delete": {   // supprime un brouillon Packlink et libère la commande
         const m = (await stripe(`checkout/sessions/${encodeURIComponent(body.id)}`)).metadata || {};
         if (!m.packlink_ref) return json(400, { error: "Pas de brouillon Packlink pour cette commande" });
