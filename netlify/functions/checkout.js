@@ -77,11 +77,15 @@ exports.handler = async (event) => {
       shipping_address_collection: { allowed_countries: relay ? { 0: "FR" } : { 0: "FR", 1: "BE", 2: "LU", 3: "CH", 4: "MC" } },
       custom_text: relay ? { shipping_address: { message: `Ton colis sera livré au point relais ${relay.name}, ${relay.street}, ${relay.postal_code} ${relay.city}. Indique ici ton adresse personnelle.`.slice(0, 1200) } } : undefined,
       phone_number_collection: { enabled: "true" },
-      shipping_options: { 0: { shipping_rate_data: {
-        type: "fixed_amount", display_name: shipLabel + (free ? " (offerte)" : ""),
-        fixed_amount: { amount: shipAmount, currency: CATALOG.currency },
-        delivery_estimate: { minimum: { unit: "business_day", value: 2 }, maximum: { unit: "business_day", value: 5 } }
-      } } },
+      shipping_options: Object.fromEntries([
+        { shipping_rate_data: { type: "fixed_amount", display_name: shipLabel + (free ? " (offerte)" : ""),
+          fixed_amount: { amount: shipAmount, currency: CATALOG.currency },
+          delivery_estimate: { minimum: { unit: "business_day", value: 2 }, maximum: { unit: "business_day", value: 5 } } } },
+        // Option à domicile, au choix du client sur la page de paiement
+        ...(!relay && !home && CATALOG.shipping.homeAtCheckout ? [{ shipping_rate_data: { type: "fixed_amount", display_name: CATALOG.shipping.homeAtCheckout.label,
+          fixed_amount: { amount: CATALOG.shipping.homeAtCheckout.amount, currency: CATALOG.currency },
+          delivery_estimate: { minimum: { unit: "business_day", value: 2 }, maximum: { unit: "business_day", value: 5 } } } }] : [])
+      ].map((o, i) => [i, o])),
       line_items: Object.fromEntries(lineItems.map((l, i) => [i, l])),
       metadata: { ...packUsage(used), ...(relay ? { relay_id: relay.id, relay_name: relay.name.slice(0, 120), relay_addr: `${relay.street}, ${relay.postal_code} ${relay.city}`.slice(0, 200) } : {}), ship_mode: relay ? "relais" : home ? "domicile" : "standard", items: lineItems.map(l => `${l.quantity}× ${l.price_data.product_data.name} (${l.price_data.product_data.description})`).join(" | ").slice(0, 490) },
       payment_intent_data: { metadata: packUsage(used) }
