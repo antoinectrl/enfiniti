@@ -14,7 +14,7 @@
     /* Livraison : point relais (5 €, offert dès 2 pièces) ou domicile (7 €).
        Le point relais s'active tout seul dès que Sendcloud est connecté. */
     shipping: { amount: 500, freeFrom: 2, label: "Point relais", relayCarrier: "mondial_relay",
-                home: { amount: 700, label: "À domicile" } },
+                home: null },   // une seule livraison : point relais / locker (choisi par nous via Packlink)
     dropDate: "2026-11-21T18:00:00+01:00",                   // ouverture : samedi 21 novembre, 18 h
     dropEnd:  null,                                          // pas de date de fin (boutique ouverte)
     contact:  "contact@tondomaine.fr",                       // e-mail affiché dans les pages légales

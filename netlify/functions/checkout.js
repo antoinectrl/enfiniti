@@ -64,7 +64,7 @@ exports.handler = async (event) => {
     const home = !relay && CATALOG.shipping.home && ship.mode === "domicile";
     const free = !home && CATALOG.shipping.freeFrom && pieces >= CATALOG.shipping.freeFrom;
     const shipAmount = free ? 0 : home ? CATALOG.shipping.home.amount : CATALOG.shipping.amount;
-    const shipLabel = relay ? `Point relais · ${relay.name}`.slice(0, 100) : home ? CATALOG.shipping.home.label : "Livraison suivie";
+    const shipLabel = relay ? `Point relais · ${relay.name}`.slice(0, 100) : home ? CATALOG.shipping.home.label : "Livraison en point relais ou locker près de chez toi";
     const host = event.headers["x-forwarded-host"] || event.headers.host;
     const origin = process.env.URL || `https://${host}`;
     const session = await stripe("checkout/sessions", { method: "POST", body: {

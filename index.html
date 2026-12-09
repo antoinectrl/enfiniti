@@ -376,7 +376,7 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
 
   <div class="infos">
     <div class="wrap">
-      <div><b>Point relais offert dès 2 pièces</b><span>Sinon 5 €, ou 7 € à domicile</span></div>
+      <div><b>Point relais offert dès 2 pièces</b><span>Sinon 5 € · livré en point relais ou locker</span></div>
       <div><b>Expédition sous 48 h</b><span>Depuis la France</span></div>
       <div><b>Retours 14 jours</b><span>Pièce non portée, avec étiquette</span></div>
       <div><b>Paiement sécurisé</b><span>CB, Apple Pay, Google Pay via Stripe</span></div>
@@ -389,7 +389,7 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
       <div>
         <details><summary>Jusqu'à quand durent ces prix ?</summary><p>Jusqu'à épuisement du stock. Les quantités sont limitées et il n'y aura pas de réassort.</p></details>
         <details><summary>Quelle taille choisir ?</summary><p>Toutes les pièces sont en coupe ample et unisexe. Prends ta taille habituelle pour un porté oversize, une taille en dessous pour un porté plus près du corps. En cas de doute, écris-nous sur Instagram.</p></details>
-        <details><summary>Quels sont les délais de livraison ?</summary><p>Les commandes partent sous 48 h ouvrées en envoi suivi, livrées en 2 à 5 jours ouvrés en France. La livraison en point relais Mondial Relay coûte 5 € et elle est offerte dès 2 pièces achetées (lots compris). À domicile, c'est 7 €.</p></details>
+        <details><summary>Quels sont les délais de livraison ?</summary><p>Les commandes partent sous 48 h ouvrées en envoi suivi, livrées en 2 à 5 jours ouvrés en France. Livraison en point relais ou locker près de chez toi : 5 €, offerte dès 2 pièces.</p></details>
         <details><summary>Comment payer ?</summary><p>Le paiement se fait sur une page sécurisée Stripe : carte bancaire, Apple Pay ou Google Pay. Tu reçois un e-mail de confirmation de commande, puis un e-mail avec le suivi quand ton colis part.</p></details>
         <details><summary>Puis-je retourner un article ?</summary><p>Oui, sous 14 jours après réception, pour une pièce non portée avec son étiquette. Contacte-nous sur Instagram pour organiser le retour.</p></details>
       </div>
@@ -420,7 +420,7 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
 <aside class="sheet" id="psheet" aria-label="Produit" aria-hidden="true">
   <div class="sheet-head"><b id="ps-title">Produit</b><button class="x js-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
   <div class="sheet-body" id="ps-body"></div>
-  <div class="sheet-foot"><div class="err" id="ps-err"></div><button class="btn" id="ps-add" type="button">Ajouter au panier</button></div>
+  <div class="sheet-foot"><div class="err" id="ps-err"></div><button class="btn" id="ps-buy" type="button">Acheter maintenant</button><button class="btn" id="ps-add" type="button" style="background:#fff;color:var(--ink)">Ajouter au panier</button></div>
 </aside>
 <aside class="sheet" id="lsheet" aria-label="Informations" aria-hidden="true">
   <div class="sheet-head"><b id="l-title">Informations</b><button class="x js-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
@@ -555,7 +555,10 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
     const gal = $("#gal");
     if (gal) gal.onscroll = () => { const i = Math.round(gal.scrollLeft / gal.clientWidth); $$(".gdots i").forEach((d,j)=>d.classList.toggle("on", j===i)); };
     const ready = current.picks.every(p=>p.size);
-    $("#ps-add").textContent = ready ? `Ajouter au panier · ${eur(isB ? item.price : C.priceFor(item, current.picks[0].size))}` : (isB ? "Choisis une taille pour chaque pièce" : "Choisis ta taille");
+    const px = eur(isB ? item.price : C.priceFor(item, current.picks[0].size));
+    $("#ps-add").textContent = "Ajouter au panier";
+    $("#ps-buy").textContent = ready ? `Acheter maintenant · ${px}` : (isB ? "Choisis une taille pour chaque pièce" : "Choisis ta taille");
+    $("#ps-buy").disabled = !ready;
     $("#ps-add").disabled = !ready;
     $("#ps-err").textContent = "";
   }
@@ -639,7 +642,7 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
     const homeMode = dlv.mode === "domicile";
     const free = !homeMode && C.shipping.freeFrom && n >= C.shipping.freeFrom;
     const ship = free ? 0 : homeMode ? C.shipping.home.amount : C.shipping.amount;
-    $("#c-ship").textContent = free ? "Offerte" : eur(ship); $("#c-tot").textContent = eur(sub + ship);
+    $("#c-ship").textContent = free ? "Offerte" : eur(ship); $("#c-tot").textContent = eur(sub + ship); $("#c-pay").textContent = `Payer · ${eur(sub + ship)}`;
     $("#c-hint").textContent = (!free && !homeMode && C.shipping.freeFrom) ? `Ajoute ${C.shipping.freeFrom - n} pièce pour la livraison offerte.` : "";
     renderDelivery(relayOn, n);
     $("#c-err").textContent = "";
@@ -691,19 +694,29 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
     if (e.target.id === "r-change"){ dlv.point = null; saveDlv(); renderCart(); }
   });
 
-  $("#c-pay").onclick = async () => {
-    if (dlv.mode === "relais" && relayAvailable && !dlv.point){ $("#c-err").textContent = "Choisis ton point relais pour continuer."; if ($("#r-q")) $("#r-q").focus(); return; }
+  /* Paiement : un seul appel, utilisé par le panier et par « Acheter maintenant » */
+  async function goPay(items, btn, err, label){
     track("checkout");
-    const btn = $("#c-pay"), err = $("#c-err");
-    btn.disabled = true; btn.textContent = "Redirection…"; err.textContent = "";
+    btn.disabled = true; btn.textContent = "Redirection vers le paiement…"; err.textContent = "";
     try{
-      const r = await fetch("/api/checkout",{ method:"POST", headers:{ "Content-Type":"application/json", "X-Dript-Preview": store.get("dript-unlock") === "1" ? "1" : "0" }, body: JSON.stringify({ items: cart, shipping: { mode: dlv.mode, point_id: dlv.point && dlv.point.id } }) });
+      const r = await fetch("/api/checkout",{ method:"POST", headers:{ "Content-Type":"application/json", "X-Dript-Preview": store.get("dript-unlock") === "1" ? "1" : "0" }, body: JSON.stringify({ items, shipping: { mode: dlv.mode, point_id: dlv.point && dlv.point.id } }) });
       const d = await r.json().catch(()=>({}));
       if (r.ok && d.url){ location.href = d.url; return; }
       err.textContent = d.error || "Le paiement n'est pas disponible pour le moment.";
       if (d.stock) applyStock(d.stock);
-    }catch(e){ err.textContent = "Le paiement fonctionnera une fois le site en ligne."; }
-    btn.disabled = false; btn.textContent = "Paiement";
+    }catch(e){ err.textContent = "Connexion impossible, réessaie dans un instant."; }
+    btn.disabled = false; btn.textContent = label;
+  }
+  $("#c-pay").onclick = () => {
+    if (dlv.mode === "relais" && relayAvailable && !dlv.point){ $("#c-err").textContent = "Choisis ton point relais pour continuer."; if ($("#r-q")) $("#r-q").focus(); return; }
+    goPay(cart, $("#c-pay"), $("#c-err"), $("#c-pay").textContent);
+  };
+  /* Achat direct depuis la fiche produit : pas de panier, on va droit au paiement */
+  $("#ps-buy").onclick = () => {
+    const it = current.kind === "bundle"
+      ? { type:"bundle", id:current.id, picks: current.picks.map(p=>({...p})), qty:1 }
+      : { type:"product", id:current.id, color:current.picks[0].color, size:current.picks[0].size, qty:1 };
+    goPay([it], $("#ps-buy"), $("#ps-err"), $("#ps-buy").textContent);
   };
   /* ---------- pages légales ---------- */
   const T = t => `<span class="todo">${t}</span>`;
