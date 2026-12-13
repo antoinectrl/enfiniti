@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DRIPT Black Friday</title>
+<title>DRIPT · Derniers stocks</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="DRIPT — Hoodies épais, zips et joggings en petite série.">
-<meta property="og:title" content="DRIPT — Black Friday">
+<meta property="og:title" content="DRIPT — Derniers stocks, pas de restock">
 <meta property="og:description" content="Hoodies épais, zips et joggings. Prix réduits, quantités limitées.">
 <meta property="og:image" content="img/gate.jpg">
 <meta name="theme-color" content="#111111">
@@ -34,7 +34,7 @@ const PASSWORD  = "dript";                     // mot de passe pour voir la bout
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:90;background:var(--bg)}
 body.locked::before{background:#111}
 a{color:inherit;text-decoration:none}
@@ -108,7 +108,8 @@ button,input{font:inherit;color:inherit}
 
 .hero{position:relative;display:grid;grid-template-columns:1fr 1fr;height:min(86vh,860px);min-height:520px;overflow:hidden;background:var(--panel)}
 .hero img{width:100%;height:100%;object-fit:cover}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.5))}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.62))}
+.hero .kick{display:inline-block;margin-bottom:14px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:var(--red,#e3262d);color:#fff;padding:5px 9px}
 .hero-text{position:absolute;left:0;right:0;bottom:0;z-index:2;color:#fff}
 .hero-text .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-block:0 40px}
 .hero h1{margin:0;font-weight:900;font-size:clamp(64px,12vw,200px);line-height:.82;letter-spacing:-.055em}
@@ -127,6 +128,9 @@ section{padding-block:72px}
 .tile:hover .ph img.b{opacity:1}
 .tile:hover .ph img{transform:scale(1.02)}
 .tile .soldtag{position:absolute;left:12px;top:12px;background:#fff;padding:4px 8px}
+.tile .lowtag{position:absolute;left:12px;top:12px;background:#111;color:#fff;padding:4px 8px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tile .ph{transition:box-shadow .3s}
+.trust b{display:flex;align-items:center;gap:8px}
 .tile .meta{display:flex;justify-content:space-between;gap:12px;font-size:14.5px}
 .tile .meta b{font-weight:500}
 .tile .dots{display:flex;gap:6px;margin-top:-6px}
@@ -317,7 +321,7 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
 
 <!-- ============ BOUTIQUE ============ -->
 <div id="store">
-  <div class="announce small"><div class="wrap">Black Friday · Hoodie épais 35 € · Point relais offert dès 2 pièces</div></div>
+  <div class="announce small"><div class="wrap">Derniers stocks · Pas de restock · Livraison offerte dès 2 pièces · Expédié sous 48 h</div></div>
   <header class="top">
     <div class="wrap">
       <nav><a href="#boutique">Boutique</a><a href="#ensembles">Ensembles</a><a href="#faq">Aide</a></nav>
@@ -339,9 +343,9 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
     <img src="img/room-girl.jpg" alt="Hoodie épais DRIPT noir vu de dos, étiquette rouge">
     <div class="hero-text">
       <div class="wrap">
-        <h1>Black<br>Friday</h1>
+        <div><span class="kick">Pas de restock</span><h1>Derniers<br>stocks</h1></div>
         <div class="hero-side">
-          <p id="hero-line">Hoodie épais 35 €, zip et jogging 25 €. Livraison offerte dès 2 pièces. Quantités limitées.</p>
+          <p id="hero-line">Hoodie épais 500 g/m² à 35 €, zip et jogging à 25 €. Livraison offerte dès 2 pièces. Quand une taille part, elle ne revient pas.</p>
           <a class="btn light" href="#boutique">Découvrir</a>
         </div>
       </div>
@@ -487,11 +491,19 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
   const priceHTML = (now, was) => `<span class="price"><span class="now">${eur(now)}</span>${was?`<s>${eur(was)}</s>`:""}</span>`;
   const unitSum = b => b.parts.reduce((a,pid)=>a + P[pid].price, 0);
   const bundleLeft = b => b.parts.every(pid => total(P[pid]) > 0);
+  // Badge d'urgence basé sur le vrai stock : « Dernières pièces » ou « Plus que 2 en L »
+  function lowTag(p){
+    const t = total(p);
+    if (t <= 3) return `<span class="lowtag">Dernières pièces</span>`;
+    let best = null;
+    for (const c of Object.keys(p.stock)) for (const [sz,n] of Object.entries(p.stock[c])) if (n > 0 && n <= 3 && (!best || n < best.n)) best = { sz, n };
+    return best ? `<span class="lowtag">Plus que ${best.n} en ${best.sz}</span>` : "";
+  }
   function renderGrids(){
     $("#grid-p").innerHTML = C.products.map(p => {
       const sold = total(p) === 0;
       return `<button class="tile" type="button" data-open="${p.id}">
-        <div class="ph"><img src="${p.images[0]}" alt="${p.name}" loading="lazy">${p.images[1]?`<img class="b" src="${p.images[1]}" alt="" loading="lazy">`:""}${sold?`<span class="soldtag small">Épuisé</span>`:""}</div>
+        <div class="ph"><img src="${p.images[0]}" alt="${p.name}" loading="lazy">${p.images[1]?`<img class="b" src="${p.images[1]}" alt="" loading="lazy">`:""}${sold?`<span class="soldtag small">Épuisé</span>`:lowTag(p)}</div>
         <div class="meta"><b>${p.name}</b>${C.priceFor(p) < p.price ? `<span class="price"><span class="now">Dès ${eur(C.priceFor(p))}</span></span>` : priceHTML(p.price,p.compareAt)}</div>
         <div class="dots">${Object.keys(p.stock).filter(c=>left(p,c)>0).map(c=>`<i style="background:${SW[c]}" title="${c}"></i>`).join("")}</div>
       </button>`; }).join("");
