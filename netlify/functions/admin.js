@@ -160,6 +160,20 @@ exports.handler = async (event) => {
         return json(200, { shipments: out });
       }
 
+      case "packlink-points": {
+        return json(200, await require("../../lib/packlink.js").points(String(body.match || "."), String(body.zip || "92320"), body.country || "FR", String(body.toZip || "75011"), body.toCountry || "FR"));
+      }
+
+      case "packlink-redo": {   // remplace le brouillon d'une commande par un autre transporteur (filtre « match »)
+        const PL = require("../../lib/packlink.js");
+        const id = String(body.id || ""), o = await O.getOrder(id);
+        const m = (await stripe(`checkout/sessions/${encodeURIComponent(id)}`)).metadata || {};
+        if (m.packlink_ref) { try { await PL.remove(m.packlink_ref); } catch (e) {} }
+        const r = await PL.draft(o, body.match || null);
+        await O.setMeta(id, { packlink_ref: String(r.reference).slice(0, 100) });
+        return json(200, { number: o.number, old: m.packlink_ref || null, ...r });
+      }
+
       case "packlink-quotes": {
         return json(200, { quotes: await require("../../lib/packlink.js").quotes(String(body.zip || "75011"), body.country || "FR") });
       }
