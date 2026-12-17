@@ -160,6 +160,27 @@ exports.handler = async (event) => {
         return json(200, { shipments: out });
       }
 
+      case "packlink-labels": {   // télécharge les étiquettes PDF des envois payés (base64)
+        const PL = require("../../lib/packlink.js"), out = [];
+        for (const id of (body.ids || []).slice(0, 4)) {
+          const m = (await stripe(`checkout/sessions/${encodeURIComponent(id)}`)).metadata || {};
+          if (!m.packlink_ref) { out.push({ id, error: "pas d'envoi Packlink" }); continue; }
+          try {
+            const s = await PL.status(m.packlink_ref);
+            const urls = Array.isArray(s.labels) ? s.labels : [];
+            if (!urls.length) { out.push({ id, ref: m.packlink_ref, state: s.state, error: "étiquette pas encore disponible (" + s.state + ")" }); continue; }
+            const pdfs = [];
+            for (const u of urls.slice(0, 2)) {
+              const r = await fetch(u); if (!r.ok) throw new Error("téléchargement " + r.status);
+              const b = new Uint8Array(await r.arrayBuffer()); let bin = ""; for (let i = 0; i < b.length; i += 8192) bin += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
+              pdfs.push(btoa(bin));
+            }
+            out.push({ id, ref: m.packlink_ref, state: s.state, carrier: s.carrier, pdfs });
+          } catch (e) { out.push({ id, ref: m.packlink_ref, error: e.message.slice(0, 120) }); }
+        }
+        return json(200, { labels: out });
+      }
+
       case "packlink-points": {
         return json(200, await require("../../lib/packlink.js").points(String(body.match || "."), String(body.zip || "92320"), body.country || "FR", String(body.toZip || "75011"), body.toCountry || "FR"));
       }
