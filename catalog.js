@@ -26,7 +26,7 @@
         images: ["img/hoodie-front.jpg", "img/hoodie-back.jpg", "img/room-girl.jpg"],
         description: "Molleton épais, capuche doublée grise, coutures ondulées et étiquette rouge au dos. Coupe ample.",
         weight: 0.9,   // kg, pour les étiquettes
-        stock: { noir: { XS: 25, S: 38, M: 24, L: 6, XL: 5 } }
+        stock: { noir: { XS: 24, S: 37, M: 23, L: 6, XL: 5 } }   // 3 vendus en main propre (XS, S, M)
       },
       {
         id: "zip", name: "Zip à capuche", price: 2500, compareAt: null,
