@@ -285,6 +285,15 @@ exports.handler = async (event) => {
         return json(200, { done, errors });
       }
 
+      case "resend-to": {   // renvoie l'e-mail (suivi ou confirmation) à une adresse corrigée (faute de frappe du client)
+        const email = String(body.email || "").trim();
+        if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return json(400, { error: "Adresse invalide" });
+        const o = { ...(await O.getOrder(body.id)), email };
+        if (body.kind === "confirm") await O.sendConfirmation(o); else await O.sendShipped(o);
+        await O.setMeta(body.id, { email_corrige: email.slice(0, 200) });
+        return json(200, { ok: true, number: o.number, email });
+      }
+
       case "resend": {    // renvoie l'e-mail de confirmation
         const o = await O.getOrder(body.id); await O.sendConfirmation(o);
         return json(200, { ok: true });
