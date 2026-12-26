@@ -286,6 +286,37 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
   .gate footer{justify-content:center;text-align:center}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+/* ===== Refonte : plus doux, plus moderne, achat en 2 gestes ===== */
+.btn{border-radius:999px;font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;min-height:54px;transition:background .2s,color .2s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:1;background:#e9e9e6;border-color:#e9e9e6;color:#8a8a8a}
+#ps-add{border-color:var(--line)!important}
+#ps-add:disabled{background:#fff!important;color:#b5b5b5!important}
+.announce .wrap{font-family:var(--display);font-size:13px;letter-spacing:0;text-transform:none;font-weight:500}
+.hero .kick{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px}
+.hero h1{font-weight:800;font-size:clamp(54px,9vw,150px);line-height:.9;letter-spacing:-.045em}
+.hero::after{background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.5))}
+.tile .ph{border-radius:14px}
+.tile .lowtag,.tile .soldtag{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:5px 10px;backdrop-filter:blur(6px)}
+.tile .offtag{position:absolute;right:12px;top:12px;background:var(--red);color:#fff;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+.tile .meta b{font-weight:600}
+.price s{font-size:.9em}
+.chip{border-radius:12px;font-weight:500}
+.dopt{border-radius:12px}
+.gallery img{aspect-ratio:1/1;object-fit:contain;background:var(--panel)}
+.pinfo{gap:16px}
+.pinfo .price{font-size:20px;font-weight:700}
+.reassure{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;color:var(--ink-2)}
+.reassure span{background:var(--panel);border-radius:10px;padding:10px 12px}
+@media (max-width:760px){
+  .gallery img{max-height:42vh}
+  #psheet .sheet-foot{padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));flex-direction:row}
+  #psheet .sheet-foot .btn{flex:1;padding:0 12px;font-size:14.5px}
+  #psheet .sheet-foot .err{position:absolute;left:18px;right:18px;transform:translateY(-34px)}
+  #ps-buy{order:2;flex:1.5}
+  .pinfo{padding:16px 18px 22px}
+}
 </style>
 
 </head>
@@ -321,7 +352,7 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
 
 <!-- ============ BOUTIQUE ============ -->
 <div id="store">
-  <div class="announce small"><div class="wrap">Déstockage final · Hoodie épais 25,99 € · Livraison 4,99 € par commande, peu importe le nombre de pièces</div></div>
+  <div class="announce small"><div class="wrap">Déstockage final · Hoodie épais 25,99 € · Livraison 4,99 € une seule fois</div></div>
   <header class="top">
     <div class="wrap">
       <nav><a href="#boutique">Boutique</a><a href="#ensembles">Ensembles</a><a href="#faq">Aide</a></nav>
@@ -345,7 +376,7 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
       <div class="wrap">
         <div><span class="kick">Déstockage final</span><h1>Derniers<br>stocks</h1></div>
         <div class="hero-side">
-          <p id="hero-line">Hoodie épais 500 g/m² à 25,99 €, zip et jogging à 25 €. Livraison 4,99 € par commande : tu paies l'envoi une seule fois, même pour plusieurs pièces. Quand une taille part, elle ne revient pas.</p>
+          <p id="hero-line">Hoodie épais 500 g/m² à 25,99 €. Livraison 4,99 € une seule fois par commande. Pas de restock.</p>
           <a class="btn light" href="#boutique">Découvrir</a>
         </div>
       </div>
@@ -503,7 +534,7 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
     $("#grid-p").innerHTML = C.products.map(p => {
       const sold = total(p) === 0;
       return `<button class="tile" type="button" data-open="${p.id}">
-        <div class="ph"><img src="${p.images[0]}" alt="${p.name}" loading="lazy">${p.images[1]?`<img class="b" src="${p.images[1]}" alt="" loading="lazy">`:""}${sold?`<span class="soldtag small">Épuisé</span>`:lowTag(p)}</div>
+        <div class="ph"><img src="${p.images[0]}" alt="${p.name}" loading="lazy">${p.images[1]?`<img class="b" src="${p.images[1]}" alt="" loading="lazy">`:""}${sold?`<span class="soldtag small">Épuisé</span>`:lowTag(p)}${!sold && p.compareAt > p.price ? `<span class="offtag">-${Math.round(100 - p.price*100/p.compareAt)} %</span>` : ""}</div>
         <div class="meta"><b>${p.name}</b>${C.priceFor(p) < p.price ? `<span class="price"><span class="now">Dès ${eur(C.priceFor(p))}</span></span>` : priceHTML(p.price,p.compareAt)}</div>
         <div class="dots">${Object.keys(p.stock).filter(c=>left(p,c)>0).map(c=>`<i style="background:${SW[c]}" title="${c}"></i>`).join("")}</div>
       </button>`; }).join("");
@@ -516,7 +547,6 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
   renderGrids();
   const maxOff = Math.max(0, ...C.products.filter(p=>p.compareAt).map(p => Math.round(100 - p.price*100/p.compareAt)));
   if (C.cyberMondayOn()) $("#hero-line").textContent = `Hoodie épais en ${C.cyberMonday.sizes.join(" et ")} à ${eur(C.cyberMonday.price)}, les autres tailles à ${eur(C.products[0].price)}.`;
-  else if (maxOff) $("#hero-line").textContent = `Jusqu'à -${maxOff} % sur la collection.`;
 
   /* ---------- stock en direct (déduit des ventes Stripe) ---------- */
   function applyStock(live){
@@ -559,17 +589,18 @@ details p{margin:0 0 18px;max-width:64ch;color:var(--ink-2)}
       ${imgs.length>1?`<div class="gdots">${imgs.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}
       <div class="pinfo">
         <div style="display:flex;flex-direction:column;gap:6px"><h2>${item.name}</h2>${isB ? priceHTML(item.price,item.compareAt) : (C.priceFor(item) < item.price ? `<span class="price"><span class="now">${eur(C.priceFor(item, current.picks[0].size || C.cyberMonday.sizes[0]))}</span>${current.picks[0].size && C.priceFor(item, current.picks[0].size) === item.price ? "" : `<span class="note">en ${C.cyberMonday.sizes.join(" et ")} · Cyber Monday</span>`}</span>` : priceHTML(item.price,item.compareAt))}</div>
+        ${isB ? item.parts.map((pid,i)=>pickerHTML(P[pid], i, `Pièce ${i+1} · ${P[pid].name}`)).join("") : pickerHTML(item, 0)}
+        <div class="reassure"><span>Livraison 4,99 € une seule fois</span><span>Expédié sous 48 h</span><span>Retours 14 jours</span><span>CB · Apple Pay · Google Pay</span></div>
         <p>${item.description}</p>
         ${isB && unitSum(item) > item.price ? `<span class="bundle-note">Soit ${eur(unitSum(item) - item.price)} de moins qu'en achetant les pièces séparément.</span>` : ""}
         ${C.sizeChart ? `<details><summary>Guide des tailles</summary><div style="overflow-x:auto;padding-bottom:16px"><table class="size-table"><tr><th>Taille</th><th>Largeur poitrine</th><th>Longueur</th></tr>${Object.entries(C.sizeChart).map(([k,v])=>`<tr><td>${k}</td><td>${v[0]} cm</td><td>${v[1]} cm</td></tr>`).join("")}</table></div></details>` : `<span class="note">Coupe ample et unisexe : prends ta taille habituelle pour un porté oversize.</span>`}
-        ${isB ? item.parts.map((pid,i)=>pickerHTML(P[pid], i, `Pièce ${i+1} · ${P[pid].name}`)).join("") : pickerHTML(item, 0)}
       </div>`;
     const gal = $("#gal");
     if (gal) gal.onscroll = () => { const i = Math.round(gal.scrollLeft / gal.clientWidth); $$(".gdots i").forEach((d,j)=>d.classList.toggle("on", j===i)); };
     const ready = current.picks.every(p=>p.size);
     const px = eur(isB ? item.price : C.priceFor(item, current.picks[0].size));
     $("#ps-add").textContent = "Ajouter au panier";
-    $("#ps-buy").textContent = ready ? `Acheter maintenant · ${px}` : (isB ? "Choisis une taille pour chaque pièce" : "Choisis ta taille");
+    $("#ps-buy").textContent = ready ? `Acheter · ${px}` : (isB ? "Choisis une taille pour chaque pièce" : "Choisis ta taille");
     $("#ps-buy").disabled = !ready;
     $("#ps-add").disabled = !ready;
     $("#ps-err").textContent = "";

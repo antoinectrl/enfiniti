@@ -23,7 +23,7 @@
 
     products: [
       {
-        id: "hoodie", name: "Hoodie épais", price: 2599, compareAt: null,
+        id: "hoodie", name: "Hoodie épais", price: 2599, compareAt: 3500,
         images: ["img/hoodie-front.jpg", "img/hoodie-back.jpg", "img/room-girl.jpg"],
         description: "Molleton épais, capuche doublée grise, coutures ondulées et étiquette rouge au dos. Coupe ample.",
         weight: 0.9,   // kg, pour les étiquettes
