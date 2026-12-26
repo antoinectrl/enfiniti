@@ -26,14 +26,14 @@
         images: ["img/hoodie-front.jpg", "img/hoodie-back.jpg", "img/room-girl.jpg"],
         description: "Molleton épais, capuche doublée grise, coutures ondulées et étiquette rouge au dos. Coupe ample.",
         weight: 0.9,   // kg, pour les étiquettes
-        stock: { noir: { XS: 24, S: 37, M: 23, L: 6, XL: 5 } }   // 3 vendus en main propre (XS, S, M)
+        stock: { noir: { XS: 24, S: 37, M: 22, L: 5, XL: 5 } }   // hors site : 3 vendus en espèces (XS, S, M) + 2 offerts à Noël (M, L)
       },
       {
         id: "zip", name: "Zip à capuche", price: 2500, compareAt: null,
         images: ["img/zip-duo.jpg", "img/jog-duo.jpg"],
         description: "Zip à capuche en molleton plus léger, logo brodé sur la poitrine. Coupe ample.",
         weight: 0.6,
-        stock: { gris: { XS: 2, S: 4, M: 4, L: 0, XL: 3 }, noir: { XS: 0, S: 7, M: 0, L: 1, XL: 1 } }
+        stock: { gris: { XS: 2, S: 4, M: 4, L: 0, XL: 3 }, noir: { XS: 0, S: 6, M: 0, L: 1, XL: 1 } }   // 1 zip noir S offert à Noël
       },
       {
         id: "jogging", name: "Jogging", price: 2500, compareAt: null,
