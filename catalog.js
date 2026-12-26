@@ -13,7 +13,8 @@
     currency: "eur",
     /* Livraison : point relais (5 €, offert dès 2 pièces) ou domicile (7 €).
        Le point relais s'active tout seul dès que Sendcloud est connecté. */
-    shipping: { amount: 499, freeFrom: 2, label: "Point relais", relayCarrier: "mondial_relay",
+    shipping: { amount: 499, freeFrom: null,   // 4,99 € par commande, quel que soit le nombre de pièces
+                label: "Point relais", relayCarrier: "mondial_relay",
                 home: null,
                 homeAtCheckout: { amount: 1000, label: "Livraison à domicile" } },   // proposée sur la page de paiement Stripe   // une seule livraison : point relais / locker (choisi par nous via Packlink)
     dropDate: "2026-11-21T18:00:00+01:00",                   // ouverture : samedi 21 novembre, 18 h
@@ -29,14 +30,14 @@
         stock: { noir: { XS: 24, S: 37, M: 22, L: 5, XL: 5 } }   // hors site : 3 vendus en espèces (XS, S, M) + 2 offerts à Noël (M, L)
       },
       {
-        id: "zip", name: "Zip à capuche", price: 1499, compareAt: null,
+        id: "zip", name: "Zip à capuche", price: 2500, compareAt: null,
         images: ["img/zip-duo.jpg", "img/jog-duo.jpg"],
         description: "Zip à capuche en molleton plus léger, logo brodé sur la poitrine. Coupe ample.",
         weight: 0.6,
         stock: { gris: { XS: 2, S: 4, M: 4, L: 0, XL: 3 }, noir: { XS: 0, S: 6, M: 0, L: 1, XL: 1 } }   // 1 zip noir S offert à Noël
       },
       {
-        id: "jogging", name: "Jogging", price: 1499, compareAt: null,
+        id: "jogging", name: "Jogging", price: 2500, compareAt: null,
         images: ["img/jog-duo.jpg", "img/zip-duo.jpg"],
         description: "Jogging large, poche arrière brodée, coutures courbes.",
         weight: 0.6,
@@ -53,10 +54,10 @@
 
     /* Ensembles : chaque pièce garde sa propre taille. */
     bundles: [
-      { id: "pack-hoodie-zip", name: "Hoodie épais + zip", price: 3899, compareAt: null,
+      { id: "pack-hoodie-zip", name: "Hoodie épais + zip", price: 4899, compareAt: null,
         image: "img/hoodie-front.jpg", parts: ["hoodie", "zip"],
         description: "Le hoodie épais et le zip à capuche, chacun dans ta taille." },
-      { id: "pack-hoodie-jogging", name: "Hoodie épais + jogging", price: 3899, compareAt: null,
+      { id: "pack-hoodie-jogging", name: "Hoodie épais + jogging", price: 4899, compareAt: null,
         image: "img/jog-duo.jpg", parts: ["hoodie", "jogging"],
         description: "L'ensemble complet. Joggings en très petite quantité." }
     ]
